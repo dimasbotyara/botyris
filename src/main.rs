@@ -16,7 +16,7 @@ enum Command {
     Encode {
         input: PathBuf,
         output: PathBuf,
-        /// Пароль для XOR-шифрования payload (учтите, что аргументы видны в списке процессов).
+        /// Пароль для AEAD-шифрования payload (учтите, что аргументы видны в списке процессов).
         #[arg(long)]
         password: Option<String>,
         /// Глубина каналов: 4 или 5 бит (по умолчанию 4).
@@ -27,7 +27,7 @@ enum Command {
     Decode {
         input: PathBuf,
         output: PathBuf,
-        /// Пароль; если не задан, будет запрошен интерактивно для зашифрованного файла.
+        /// Пароль; при отсутствии будет проверена BYR_PASSWORD, затем пароль запрашивается интерактивно.
         #[arg(long)]
         password: Option<String>,
     },
@@ -38,11 +38,13 @@ enum Command {
 fn run() -> botyris::Result<()> {
     match Cli::parse().command {
         Command::Encode { input, output, password, depth } => {
+            let password = password.or_else(|| std::env::var("BYR_PASSWORD").ok());
             encode_png(input, output, depth, password.as_deref())?;
             println!("{}", "✓ Изображение успешно закодировано".green().bold());
         }
         Command::Decode { input, output, password } => {
             let header = read_header(&input)?;
+            let password = password.or_else(|| std::env::var("BYR_PASSWORD").ok());
             let prompted_password;
             let password = if header.encrypted && password.is_none() {
                 prompted_password = rpassword::prompt_password("Пароль: ")?;
@@ -70,11 +72,15 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let message = match &error {
-                Error::PasswordRequired => "Для этого файла требуется пароль. Используйте --password или интерактивный ввод.".to_owned(),
-                _ => error.to_string(),
-            };
-            eprintln!("{} {}", "Ошибка:".red().bold(), message);
+            if matches!(&error, Error::AuthenticationFailed) {
+                eprintln!("{}", error.to_string().red().bold());
+            } else {
+                let message = match &error {
+                    Error::PasswordRequired => "Для этого файла требуется пароль. Используйте --password, BYR_PASSWORD или интерактивный ввод.".to_owned(),
+                    _ => error.to_string(),
+                };
+                eprintln!("{} {}", "Ошибка:".red().bold(), message);
+            }
             ExitCode::FAILURE
         }
     }
