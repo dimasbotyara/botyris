@@ -12,7 +12,7 @@ use tempfile::tempdir;
 fn png_byr_png_for_both_depths() {
     let dir = tempdir().unwrap();
     let input = dir.path().join("source.png");
-    let image = ImageBuffer::from_fn(3, 2, |x, y| match (x, y) {
+    let image = ImageBuffer::<Rgba<u8>, Vec<u8>>::from_fn(3, 2, |x, y| match (x, y) {
         (0, 0) => Rgba([0, 0, 0, 0]),
         (1, 0) => Rgba([255, 0, 0, 255]),
         (2, 0) => Rgba([0, 255, 0, 127]),
@@ -54,7 +54,7 @@ fn encrypted_round_trip_uses_fresh_nonce_and_restores_image() {
     let first = dir.path().join("first.byr");
     let second = dir.path().join("second.byr");
     let output = dir.path().join("decoded.png");
-    let source = ImageBuffer::from_fn(2, 2, |x, y| {
+    let source = ImageBuffer::<Rgba<u8>, Vec<u8>>::from_fn(2, 2, |x, y| {
         Rgba([x as u8 * 80, y as u8 * 90, 120, 210])
     });
     source.save(&input).unwrap();
@@ -92,7 +92,7 @@ fn tampered_ciphertext_fails_authentication() {
     let encrypted = dir.path().join("encrypted.byr");
     let tampered = dir.path().join("tampered.byr");
     let output = dir.path().join("should-not-exist.png");
-    ImageBuffer::from_pixel(1, 1, Rgba([40, 80, 120, 255]))
+    ImageBuffer::<Rgba<u8>, Vec<u8>>::from_pixel(1, 1, Rgba([40, 80, 120, 255]))
         .save(&input)
         .unwrap();
     encode_png(&input, &encrypted, 4, Some("secret")).unwrap();
