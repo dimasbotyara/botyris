@@ -1,0 +1,26 @@
+[package]
+name = "botyris"
+version = "0.1.0"
+edition = "2021"
+description = "A compact spectral image format and command-line encoder/decoder"
+license = "Apache-2.0"
+readme = "README.md"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+sha2 = "0.10"
+thiserror = "2"
+owo-colors = "4"
+rpassword = "7"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "byr"
+path = "src/main.rs"
+
+[lib]
+name = "botyris"
+path = "src/lib.rs"
