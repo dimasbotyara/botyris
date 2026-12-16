@@ -2,14 +2,14 @@
 
 use thiserror::Error;
 
-/// Ошибки чтения, проверки и преобразования файлов Botyris.
+/// Ошибки чтения, проверки и преобразования файлов botyris.
 #[derive(Debug, Error)]
 pub enum Error {
     #[error("ошибка ввода-вывода: {0}")]
     Io(#[from] std::io::Error),
     #[error("ошибка обработки изображения: {0}")]
     Image(#[from] image::ImageError),
-    #[error("неверный заголовок Botyris: {0}")]
+    #[error("неверный заголовок botyris: {0}")]
     InvalidHeader(String),
     #[error("неподдерживаемая глубина каналов: {0} (допустимы 4 и 5)")]
     UnsupportedDepth(u8),

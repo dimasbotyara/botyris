@@ -4,7 +4,7 @@ use owo_colors::OwoColorize;
 use std::{process::ExitCode, path::PathBuf};
 
 #[derive(Debug, Parser)]
-#[command(name = "byr", version, about = "Кодировщик и декодировщик спектральных изображений Botyris")]
+#[command(name = "byr", version, about = "Кодировщик и декодировщик спектральных изображений botyris")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -55,7 +55,7 @@ fn run() -> botyris::Result<()> {
         }
         Command::Info { file } => {
             let header = read_header(file)?;
-            println!("{}", "Информация о файле Botyris".cyan().bold());
+            println!("{}", "Информация о файле botyris".cyan().bold());
             println!("  Версия: {}", header.version);
             println!("  Размер: {} × {}", header.width, header.height);
             println!("  Глубина каналов: {} бит", header.depth);
