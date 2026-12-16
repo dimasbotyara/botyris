@@ -1,6 +1,6 @@
-# Botyris 🌈
+# botyris 🌈
 
-**Botyris** is a compact spectral image format and Rust command-line tool. It stores each pixel as eight channels—Red, Orange, Yellow, Green, Cyan, Blue, Violet, Alpha (ROYGCBV+A)—at either 4 or 5 bits per channel. The file extension is `.byr`.
+**botyris** is a compact spectral image format and Rust command-line tool. It stores each pixel as eight channels—Red, Orange, Yellow, Green, Cyan, Blue, Violet, Alpha (ROYGCBV+A)—at either 4 or 5 bits per channel. The file extension is `.byr`.
 
 [Русская версия документации](README.ru.md)
 
