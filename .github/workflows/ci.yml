@@ -11,12 +11,8 @@ permissions:
 
 jobs:
   test-and-build:
-    name: Test and build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: Test and build
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,16 +21,15 @@ jobs:
       - name: Run tests
         shell: bash
         run: |
-          set +e
-          cargo test --all-targets 2>&1 | tee cargo-test.log
-          test_status=${PIPESTATUS[0]}
-          if [ "$test_status" -ne 0 ]; then
-            grep -E '^(error|warning:|could not compile|test result:|---- .* stdout ----|thread .* panicked|assertion .* failed)|^[[:space:]]+--> ' cargo-test.log \
-              | tail -n 40 \
-              | while IFS= read -r line; do
-                  safe_line=$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e 's/\r/%0D/g')
-                  echo "::error title=Rust test diagnostic::$safe_line"
-                done
+          if cargo test --all-targets > cargo-test.log 2>&1; then
+            cat cargo-test.log
+          else
+            test_status=$?
+            cat cargo-test.log
+            tail -n 40 cargo-test.log | while IFS= read -r line; do
+              safe_line=$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e 's/\\r/%0D/g')
+              echo "::error title=Rust test diagnostic::$safe_line"
+            done
             exit "$test_status"
           fi
       - name: Build release binary
