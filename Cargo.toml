@@ -3,7 +3,7 @@ name = "botyris"
 version = "0.1.0"
 edition = "2021"
 description = "A compact spectral image format and command-line encoder/decoder"
-license = "MIT"
+license = "Apache-2.0"
 readme = "README.md"
 
 [dependencies]

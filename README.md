@@ -86,4 +86,4 @@ decode_byr("image.byr", "copy.png", None)?;
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
