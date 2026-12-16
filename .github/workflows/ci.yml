@@ -23,6 +23,19 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Run tests
-        run: cargo test --all-targets
+        shell: bash
+        run: |
+          set +e
+          cargo test --all-targets 2>&1 | tee cargo-test.log
+          test_status=${PIPESTATUS[0]}
+          if [ "$test_status" -ne 0 ]; then
+            grep -E '^(error|warning:|could not compile|test result:|---- .* stdout ----|thread .* panicked|assertion .* failed)|^[[:space:]]+--> ' cargo-test.log \
+              | tail -n 40 \
+              | while IFS= read -r line; do
+                  safe_line=$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e 's/\r/%0D/g')
+                  echo "::error title=Rust test diagnostic::$safe_line"
+                done
+            exit "$test_status"
+          fi
       - name: Build release binary
         run: cargo build --release
