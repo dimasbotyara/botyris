@@ -61,7 +61,12 @@ The executable is `target/release/byr` (or use `cargo run --release -- ...`). Gi
 
 ## 🚀 CLI usage
 
+Run `byr` with no arguments in a terminal to open the interactive menu for encoding, decoding, and inspecting BYR files. The menu lets you choose channel depth and optionally encrypt with a password entered without echo. For scripts and automation, use the commands below as before.
+
 ```sh
+# Interactive menu (interactive terminals only)
+byr
+
 # Encode at 4-bit depth by default, or choose 5-bit depth
 byr encode input.png output.byr
 byr encode input.png output.byr --depth 5
